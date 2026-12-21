@@ -1,0 +1,29 @@
+name: CareerTrack
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npm run smoke
+        env:
+          CHROME: /usr/bin/google-chrome
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portfolio
+          path: screenshots/
+          retention-days: 3
+      - name: Trigger configured free Render service
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ENABLE_RENDER == 'true'
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: curl --fail --silent --show-error --request POST "$HOOK" >/dev/null
