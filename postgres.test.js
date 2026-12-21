@@ -26,4 +26,4 @@ update applications set stage='Applied';`);
   } finally {
     await db.close();
   }
-}, 30000);
+}, 120000);

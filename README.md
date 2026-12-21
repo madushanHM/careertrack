@@ -23,7 +23,15 @@ Visit http://127.0.0.1:3000. No keys are needed. Demo mode binds to loopback and
 4. Run `npm run build && npm start`. Register and confirm an address. Sign in on a second device at the same hosted URL to see saved records after reload. Use a second account to confirm it sees an empty collection. Demo data is never uploaded.
 5. Before real use verify email delivery limits, provider quotas, backups and retention. Use HTTPS outside localhost. Restrict signups to your needs in Supabase. Deleted jobs leave a history entry with the company, role and stage. Deleting the Supabase user cascades to both tables.
 
-## Free deployment and CI
+## Vercel Hobby deployment
+
+1. For a personal, non-commercial project, import this GitHub repository in a Vercel Hobby workspace. Grant access only to this repository. Stop if payment details or a paid plan are required.
+2. Keep the repository root, Vite preset and Node 24.x. The build creates dist. Vercel serves those assets and routes /api/* to the Express handler in api/index.js.
+3. Add SUPABASE_URL and SUPABASE_ANON_KEY in the production environment before deploying. Use the Supabase publishable key. Both values are visible to browsers. Leave PORT unset.
+4. Deploy and set the production HTTPS origin in Supabase Authentication under URL Configuration for Site URL and allowed redirects. Redeploy after environment changes.
+5. Check /api/config for the project URL and public key. Confirm registration and login, then verify separate accounts cannot see one another’s jobs. Vercel Git integration can deploy main directly. Leave the optional Render hook disabled.
+
+## Alternative Render deployment and CI
 
 Create a new repository with this directory as its root. Include the hidden workflow and ignore files. Avoid copying local SQLite files or .env. GitHub Actions runs on pushes and pull requests. Use a public repository with standard free runners or ensure private Actions spending is capped at zero.
 
