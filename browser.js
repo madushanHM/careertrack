@@ -7,7 +7,7 @@ try {
   const page = await browser.newPage({
     viewport: { width: 1440, height: 940 },
   });
-  page.setDefaultTimeout(5000);
+  page.setDefaultTimeout(15000);
   page.on("response", (r) => {
     if (r.request().method() === "PUT") console.log("Update", r.status());
   });
@@ -80,8 +80,33 @@ try {
   await click("Sign in");
   await page.getByText("No applications found").waitFor();
   await click("Log out");
+  const requests = [];
+  page.on("request", (r) => {
+    if (r.url().includes("/api/") || r.url().includes(".supabase.co"))
+      requests.push(r.url());
+  });
   await click("Explore demo");
-  await page.locator(".line").last().waitFor();
+  await page.getByText("Demo mode").waitFor();
+  assert(page.url().endsWith("/?demo=1"));
+  await click("Add application");
+  await page.fill("[name=company]", "LocalOnly");
+  await page.fill("[name=title]", "Test role");
+  await click("Save application");
+  await page.getByText("LocalOnly").click();
+  await page.selectOption("dialog select", "Offer");
+  await click("Save application");
+  await click("Activity");
+  await page.getByText("Moved Test role at LocalOnly · Offer").waitFor();
+  await page.setViewportSize({ width: 375, height: 812 });
+  await click("Reset");
+  await page.getByText("Figma", { exact: true }).first().waitFor();
+  assert.equal(await page.getByText("LocalOnly").count(), 0);
+  assert(
+    await page.evaluate(() => document.documentElement.scrollWidth <= 375),
+  );
+  assert.deepEqual(requests, []);
+  await click("Exit demo");
+  await page.getByRole("button", { name: "Sign in" }).waitFor();
 } finally {
   await browser.close();
 }

@@ -1,5 +1,8 @@
 # CareerTrack
 
+[Explore the interactive demo](https://careertrack-ten-omega.vercel.app/?demo=1) · [Sign in](https://careertrack-ten-omega.vercel.app/)
+
+Try all six stages with synthetic data. No account is required. Demo changes stay in memory and reset on refresh. Use sample information only.
 ![Dashboard](screenshots/dashboard.png)
 
 [Board](screenshots/board.png) · [Calendar](screenshots/calendar.png) · [Mobile](screenshots/mobile.png) · [API and interview guide](DEVELOPER.md)

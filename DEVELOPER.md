@@ -62,3 +62,7 @@ Demo-only POST routes /auth/register and /auth/login accept email and password (
 - Calendar interviews represent instants and display in the viewer's time zone. A deadline stays on the same calendar day everywhere. Each job has one of each. A separate events table would support multiple rounds.
 - The server fetches hosted results in 500-row pages ordered by UUID. Search, sorting and filtering run locally. CSV exports all owned records, quotes fields and neutralizes common spreadsheet formula prefixes. For large histories, move filtering, aggregation and pagination to indexed database queries.
 - The tests use SQLite for HTTP behavior and embedded PostgreSQL for the actual migration. They simulate auth.uid(). Live Supabase email, token refresh, PostgREST permissions and cloud deployment still need integration checks with a real project.
+
+## Public portfolio demo
+
+The /?demo=1 URL mounts Workspace directly without mounting Root, initializing Supabase or loading the authenticated session. The browser and local SQLite demo share the synthetic generator in sample.js. Public demo reads and edits use React state, including activity history. Resetting or refreshing recreates the sample data. Exiting returns to the regular application without signing out an existing account. Production API permissions stay unchanged. The browser test checks for unexpected API or Supabase calls.

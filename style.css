@@ -671,3 +671,38 @@ form .primary {
     transition: none;
   }
 }
+.demo-link,
+.demo-bar button {
+  color: var(--mint);
+}
+.demo-link {
+  background: #10251e;
+}
+.demo-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+  background: #0b1c16;
+  border: 1px solid #1b4032;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 13px;
+  color: #c4d7ce;
+}
+.demo-bar span {
+  margin-right: auto;
+}
+.demo-bar b {
+  color: var(--mint);
+}
+@media (max-width: 560px) {
+  .demo-bar span {
+    width: 100%;
+  }
+  .demo-bar button {
+    padding: 6px 0;
+    margin-right: 14px;
+  }
+}

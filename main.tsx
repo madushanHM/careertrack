@@ -1,3 +1,4 @@
+import { sampleJobs } from "./sample.js";
 import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
@@ -61,6 +62,8 @@ const icons = [
   CalendarDays,
   History,
 ];
+const publicDemo = new URLSearchParams(location.search).get("demo") === "1";
+const exitDemo = () => location.replace("/");
 const blank = {
   company: "",
   title: "",
@@ -215,12 +218,13 @@ function Root() {
           >
             {register ? "Back to sign in" : "Create account"}
           </button>
-          {!client && (
+          {!register && (
             <button
               type="button"
-              onClick={() => enter("guest").catch((e) => msg(e.message))}
+              className="demo-link"
+              onClick={() => location.assign("/?demo=1")}
             >
-              Explore demo
+              Explore demo <ArrowRight />
             </button>
           )}
         </form>
@@ -389,6 +393,9 @@ function csv(jobs: Job[]) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
+function description(action: string, j: Job) {
+  return action + " " + j.title + " at " + j.company + " · " + j.stage;
+}
 function Workspace({ email, logout }: { email: string; logout: () => void }) {
   const [jobs, load] = useState<Job[]>([]),
     [events, history] = useState<Entry[]>([]),
@@ -404,6 +411,23 @@ function Workspace({ email, logout }: { email: string; logout: () => void }) {
     [loaded, ready] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   async function refresh() {
+    if (publicDemo) {
+      const samples = sampleJobs(stages).map((j) => ({
+        ...j,
+        deadline: j.deadline ?? "",
+        interview: j.interview ?? "",
+      }));
+      load(samples);
+      history(
+        samples.map((j) => ({
+          id: crypto.randomUUID(),
+          created: j.created,
+          message: description("Added", j),
+        })),
+      );
+      ready(true);
+      return;
+    }
     const [j, h] = await Promise.all([api("applications"), api("activity")]);
     load(j);
     history(h.sort((a: Entry, b: Entry) => b.created.localeCompare(a.created)));
@@ -430,6 +454,44 @@ function Workspace({ email, logout }: { email: string; logout: () => void }) {
       Object.keys(blank).map((k) => [k, j[k as keyof Job] ?? ""]),
     );
     try {
+      if (publicDemo) {
+        const now = new Date().toISOString();
+        const prev = jobs.find((x) => x.id === j.id);
+        const record: Job = {
+          ...blank,
+          ...j,
+          id: j.id || crypto.randomUUID(),
+          created: prev?.created || now,
+          updated: now,
+        };
+        if (
+          !record.title.trim() ||
+          !record.company.trim() ||
+          (record.url && !/^https?:\/\/\S+$/.test(record.url))
+        )
+          throw Error("Check the fields and URL.");
+        if (record.interview)
+          record.interview = new Date(record.interview).toISOString();
+        const rest = jobs.filter((x) => x.id !== record.id);
+        load(del ? rest : [record, ...rest]);
+        const action = del
+          ? "Deleted"
+          : !prev
+            ? "Added"
+            : prev.stage !== record.stage
+              ? "Moved"
+              : "Updated";
+        history([
+          {
+            id: crypto.randomUUID(),
+            created: now,
+            message: description(action, record),
+          },
+          ...events,
+        ]);
+        edit(null);
+        return;
+      }
       await api(
         "applications" + (j.id ? "/" + j.id : ""),
         del
@@ -565,12 +627,27 @@ function Workspace({ email, logout }: { email: string; logout: () => void }) {
             {name(email)}
             <small>{email === "guest" ? "Demo account" : email}</small>
           </div>
-          <button aria-label="Log out" title="Log out" onClick={logout}>
+          <button
+            aria-label={publicDemo ? "Leave demo" : "Log out"}
+            title={publicDemo ? "Exit demo" : "Log out"}
+            onClick={logout}
+          >
             <LogOut />
           </button>
         </footer>
       </aside>
       <main>
+        {publicDemo && (
+          <div className="demo-bar">
+            <span>
+              <b>Demo mode</b> · Sample data resets on refresh
+            </span>
+            <button onClick={() => location.reload()}>Reset</button>
+            <button onClick={exitDemo}>
+              Exit demo <ArrowRight />
+            </button>
+          </div>
+        )}
         <section className="top">
           <div>
             <h1>{pages[page]}</h1>
@@ -967,4 +1044,6 @@ function Workspace({ email, logout }: { email: string; logout: () => void }) {
     </>
   );
 }
-createRoot(document.getElementById("root")!).render(<Root />);
+createRoot(document.getElementById("root")!).render(
+  publicDemo ? <Workspace email="guest" logout={exitDemo} /> : <Root />,
+);
